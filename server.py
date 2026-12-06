@@ -11,6 +11,13 @@ import httpx
 from mcp.server.fastmcp import FastMCP
 
 mcp = FastMCP("wallapop", host="0.0.0.0")
+from starlette.requests import Request
+from starlette.responses import PlainTextResponse
+
+@mcp.custom_route("/health", methods=["GET"])
+async def health_check(request: Request) -> PlainTextResponse:
+    return PlainTextResponse("OK", status_code=200)
+
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
