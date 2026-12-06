@@ -5,10 +5,10 @@ import uvicorn
 from server import mcp
 from mcp.server.transport_security import TransportSecuritySettings
 
-
 TOKEN = os.environ["MCP_TOKEN"]
 
-HOSTNAME = "wallapop-mcp.onrender.com"
+if not TOKEN:
+    raise RuntimeError("MCP_TOKEN no está configurado")
 
 
 class BearerAuth:
@@ -42,18 +42,12 @@ class BearerAuth:
 
 
 security = TransportSecuritySettings(
-    allowed_hosts=[
-        HOSTNAME,
-        HOSTNAME + ":*",
-    ],
-    allowed_origins=[
-        "https://claude.ai",
-        "https://claude.com",
-    ],
+    enable_dns_rebinding_protection=False
 )
 
 mcp_app = mcp.streamable_http_app(
     transport_security=security,
+    host="0.0.0.0",
 )
 
 app = BearerAuth(mcp_app)
