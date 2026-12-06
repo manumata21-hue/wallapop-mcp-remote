@@ -10,4 +10,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Hacer ping a Render
-        run: curl -f -s https://wallapop-mcp.onrender.com/health > /dev/null
+        env:
+          TOKEN: ${{ secrets.MCP_TOKEN }}
+        run: curl -f -s -H "Authorization: Bearer $TOKEN" https://onrender.com > /dev/null
