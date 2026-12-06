@@ -1,4 +1,4 @@
 
-mcp[cli]>=1.28.0,<2.0.0
+mcp[cli]>=1.12,<2
 httpx
 uvicorn
