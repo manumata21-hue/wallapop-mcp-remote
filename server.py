@@ -10,8 +10,7 @@ from typing import Optional
 import httpx
 from mcp.server.fastmcp import FastMCP
 
-mcp = FastMCP("wallapop")
-
+mcp = FastMCP("wallapop", host="0.0.0.0")
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
