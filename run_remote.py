@@ -3,8 +3,12 @@ import os
 import uvicorn
 
 from server import mcp
+from mcp.server.transport_security import TransportSecuritySettings
+
 
 TOKEN = os.environ["MCP_TOKEN"]
+
+HOSTNAME = "wallapop-mcp.onrender.com"
 
 
 class BearerAuth:
@@ -14,15 +18,18 @@ class BearerAuth:
     async def __call__(self, scope, receive, send):
         if scope["type"] == "http":
             headers = dict(scope.get("headers", []))
-            expected = f"Bearer {TOKEN}".encode()
+            authorization = headers.get(
+                b"authorization", b""
+            ).decode()
 
-            if headers.get(b"authorization") != expected:
+            if authorization != f"Bearer {TOKEN}":
                 body = b"Unauthorized"
                 await send({
                     "type": "http.response.start",
                     "status": 401,
                     "headers": [
                         (b"content-type", b"text/plain"),
+                        (b"content-length", str(len(body)).encode()),
                     ],
                 })
                 await send({
@@ -34,11 +41,27 @@ class BearerAuth:
         await self.app(scope, receive, send)
 
 
-if __name__ == "__main__":
-    app = BearerAuth(mcp.streamable_http_app())
+security = TransportSecuritySettings(
+    allowed_hosts=[
+        HOSTNAME,
+        HOSTNAME + ":*",
+    ],
+    allowed_origins=[
+        "https://claude.ai",
+        "https://claude.com",
+    ],
+)
 
+mcp_app = mcp.streamable_http_app(
+    transport_security=security,
+)
+
+app = BearerAuth(mcp_app)
+
+
+if __name__ == "__main__":
     uvicorn.run(
         app,
         host="0.0.0.0",
-        port=int(os.environ.get("PORT", "10000"))
+        port=int(os.environ.get("PORT", "10000")),
     )
