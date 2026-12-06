@@ -3,12 +3,12 @@ import os
 import uvicorn
 
 from server import mcp
-from mcp.server.transport_security import TransportSecuritySettings
 
-TOKEN = os.environ["MCP_TOKEN"]
+
+TOKEN = os.environ.get("MCP_TOKEN")
 
 if not TOKEN:
-    raise RuntimeError("MCP_TOKEN no está configurado")
+    raise RuntimeError("Falta configurar MCP_TOKEN en Render")
 
 
 class BearerAuth:
@@ -41,14 +41,9 @@ class BearerAuth:
         await self.app(scope, receive, send)
 
 
-security = TransportSecuritySettings(
-    enable_dns_rebinding_protection=False
-)
-
-mcp_app = mcp.streamable_http_app(
-    transport_security=security,
-    host="0.0.0.0",
-)
+# FastMCP 1.x: la configuración del host
+# se establece en el constructor de server.py.
+mcp_app = mcp.streamable_http_app()
 
 app = BearerAuth(mcp_app)
 
